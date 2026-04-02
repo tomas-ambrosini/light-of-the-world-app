@@ -1,0 +1,286 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ------------------------------------------------------
+// Core Identity & Auth
+// ------------------------------------------------------
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  LEADER
+  LIT
+  PARENT
+  YOUTH
+}
+
+enum AccountStatus {
+  PENDING_ONBOARDING
+  ACTIVE
+  INACTIVE
+}
+
+model User {
+  id             String   @id @default(uuid())
+  parish_id      String?  @default("global") 
+  username       String?  @unique
+  password_hash  String?
+  email          String?  @unique
+  first_name     String
+  last_name      String
+  phone          String?
+  date_of_birth  DateTime?
+  
+  role           Role          @default(YOUTH)
+  account_status AccountStatus @default(PENDING_ONBOARDING)
+  
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  // Relationships
+  user_notes_authored UserNote[] @relation("NoteAuthor")
+  user_notes_about    UserNote[] @relation("NoteSubject")
+  
+  waivers_signed      GlobalWaiver[] @relation("WaiverParent")
+  waivers_owned       GlobalWaiver[] @relation("WaiverSubject")
+
+  leader_availability LeaderAvailability[]
+  event_assignments   EventAssignment[]
+  leader_clock_ins    LeaderClockIn[]
+  attendances         ParticipantAttendance[]
+  event_registrations EventRegistration[] @relation("ParticipantRegistrations")
+  
+  communications_sent CommunicationLog[]
+}
+
+enum NoteCategory {
+  GENERAL
+  PRAYER_REQUEST
+  PASTORAL_FOLLOW_UP
+  BEHAVIORAL
+  FAMILY_CONTEXT
+}
+
+model UserNote {
+  id                       String   @id @default(uuid())
+  user_id                  String
+  author_id                String
+  note_category            NoteCategory @default(GENERAL)
+  note_text                String
+  requires_admin_attention Boolean @default(false)
+  is_edited                Boolean @default(false)
+  created_at               DateTime @default(now())
+  updated_at               DateTime @default(now()) @updatedAt
+  
+  subject    User     @relation("NoteSubject", fields: [user_id], references: [id])
+  author     User     @relation("NoteAuthor", fields: [author_id], references: [id])
+}
+
+// ------------------------------------------------------
+// Operations & Clearances
+// ------------------------------------------------------
+
+enum WaiverStatus {
+  VALID
+  EXPIRED
+  REVOKED
+}
+
+model GlobalWaiver {
+  id                      String   @id @default(uuid())
+  user_id                 String
+  signed_by_parent_id     String
+  signed_at               DateTime @default(now())
+  expires_at              DateTime
+  master_template_version String
+  status                  WaiverStatus @default(VALID)
+
+  subject                 User     @relation("WaiverSubject", fields: [user_id], references: [id])
+  parent                  User     @relation("WaiverParent", fields: [signed_by_parent_id], references: [id])
+}
+
+// ------------------------------------------------------
+// Events & Scheduling layer
+// ------------------------------------------------------
+
+enum TargetAgeGroup {
+  ELEMENTARY
+  MIDDLE_SCHOOL
+  HIGH_SCHOOL
+  ALL
+}
+
+model MinistrySession {
+  id                 String   @id @default(uuid())
+  parish_id          String?  @default("global")
+  name               String   // e.g. "High School Fall Series"
+  target_age_group   TargetAgeGroup
+  start_date         DateTime
+  end_date           DateTime
+  recurring_schedule String?  
+  
+  events             Event[]
+}
+
+model EventTemplate {
+  id                   String   @id @default(uuid())
+  title_template       String
+  default_duration_min Int
+  default_capacity     Int?
+  requires_waiver      Boolean  @default(true)
+}
+
+model Event {
+  id                   String   @id @default(uuid())
+  session_id           String?
+  title                String
+  description          String?
+  topic                String?
+  resource_url         String?
+  admin_notes          String?
+  start_time           DateTime
+  end_time             DateTime
+  age_group            TargetAgeGroup
+  requires_registration Boolean @default(false)
+  requires_valid_waiver Boolean @default(true)
+  payment_redirect_url  String?
+  
+  session              MinistrySession?  @relation(fields: [session_id], references: [id])
+  
+  assignments          EventAssignment[]
+  leader_clock_ins     LeaderClockIn[]
+  attendances          ParticipantAttendance[]
+  registrations        EventRegistration[]
+}
+
+enum PaymentStatus {
+  PENDING
+  REDIRECTED_TO_PAYMENT
+  COMPLETED
+  WAIVED
+}
+
+model EventRegistration {
+  id              String   @id @default(uuid())
+  event_id        String
+  participant_id  String
+  parent_email    String 
+  payment_status  PaymentStatus @default(PENDING)
+  registered_at   DateTime @default(now())
+
+  event           Event    @relation(fields: [event_id], references: [id])
+  participant     User     @relation("ParticipantRegistrations", fields: [participant_id], references: [id])
+}
+
+// ------------------------------------------------------
+// Leader Scheduling Engine
+// ------------------------------------------------------
+
+enum AvailabilityStatus {
+  AVAILABLE
+  UNAVAILABLE
+  PREFERRED
+}
+
+model LeaderAvailability {
+  id        String   @id @default(uuid())
+  leader_id String
+  date      DateTime @db.Date
+  status    AvailabilityStatus
+  
+  leader    User     @relation(fields: [leader_id], references: [id])
+}
+
+enum AssignmentStatus {
+  SUGGESTED
+  CONFIRMED
+  DECLINED
+}
+
+model EventAssignment {
+  id          String   @id @default(uuid())
+  event_id    String
+  leader_id   String
+  assigned_by String?
+  status      AssignmentStatus @default(SUGGESTED)
+
+  leader      User     @relation(fields: [leader_id], references: [id])
+  event       Event    @relation(fields: [event_id], references: [id])
+}
+
+// ------------------------------------------------------
+// Attendance & Clock-ins
+// ------------------------------------------------------
+
+model LeaderClockIn {
+  id                   String   @id @default(uuid())
+  event_id             String
+  leader_id            String
+  clock_in_time        DateTime @default(now())
+  clock_out_time       DateTime?
+  total_minutes_logged Int?
+  
+  leader               User     @relation(fields: [leader_id], references: [id])
+  event                Event    @relation(fields: [event_id], references: [id])
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  EXCUSED
+}
+
+model ParticipantAttendance {
+  id             String   @id @default(uuid())
+  event_id       String
+  participant_id String
+  check_in_time  DateTime @default(now())
+  status         AttendanceStatus @default(PRESENT)
+
+  participant    User     @relation(fields: [participant_id], references: [id])
+  event          Event    @relation(fields: [event_id], references: [id])
+}
+
+// ------------------------------------------------------
+// Hubs: Resources & Communications 
+// ------------------------------------------------------
+
+model Resource {
+  id              String   @id @default(uuid())
+  parish_id       String?  @default("global")
+  title           String
+  content_url     String
+  type            String   
+  visibility_role Role     @default(LEADER)
+  
+  topic           String?
+  age_group       TargetAgeGroup?
+  event_reference String?
+  year            Int?
+}
+
+model MessageTemplate {
+  id              String   @id @default(uuid())
+  title           String
+  body_text       String
+  target_audience Role
+}
+
+model CommunicationLog {
+  id          String   @id @default(uuid())
+  sender_id   String
+  audience    String?
+  topic       String
+  body_text   String?
+  sent_at     DateTime @default(now())
+  medium      String   
+  
+  sender      User     @relation(fields: [sender_id], references: [id])
+}
