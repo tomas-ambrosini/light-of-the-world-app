@@ -49,7 +49,7 @@ export default function UserProfileDrawer({ user, onClose }) {
 
   return (
     <div style={styles.overlay}>
-      <div style={styles.drawer}>
+      <div style={styles.drawer} className="responsive-drawer">
         <div style={styles.header}>
           <div style={styles.badge}>{role.replace('_', ' ')}</div>
           <button onClick={onClose} style={styles.closeBtn}>✕ Close Profile</button>

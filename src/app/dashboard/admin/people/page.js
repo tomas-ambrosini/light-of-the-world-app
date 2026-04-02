@@ -12,7 +12,7 @@ export default async function FullRosterAdminPage() {
         Create, suspend, and mutate underlying Database profiles and Role structures globally.
       </p>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '350px 1fr', gap: '32px', alignItems: 'start' }}>
+      <div className="responsive-grid">
         <div>
           <UserCreationForm />
         </div>

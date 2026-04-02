@@ -32,7 +32,7 @@ export default async function DiscipleshipCareDashboard() {
         Securely log 1-on-1 pastoral check-ins. Your notes are strictly sealed to you and Core Admins.
       </p>
       
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(350px, 1fr) minmax(500px, 1.5fr)', gap: '48px', alignItems: 'start' }}>
+      <div className="responsive-grid-care">
         <div>
           <h2 style={styles.sectionHeading}>Draft New Entry</h2>
           <CareNoteDraftForm youthRoster={youthRoster} />

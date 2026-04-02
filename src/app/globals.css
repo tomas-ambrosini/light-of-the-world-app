@@ -173,3 +173,126 @@ main {
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border);
 }
+
+/* -------------------------------------- */
+/* PHASE 12: GLOBAL MOBILE RESPONSIVENESS */
+/* -------------------------------------- */
+
+.responsive-dashboard {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--color-bg);
+}
+
+.responsive-sidebar {
+  width: 280px;
+  background-color: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+}
+
+.responsive-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.responsive-grid {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.responsive-grid-care {
+  display: grid;
+  grid-template-columns: minmax(350px, 1fr) minmax(500px, 1.5fr);
+  gap: 48px;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  /* Layout Collapses */
+  .responsive-dashboard {
+    flex-direction: column;
+  }
+  
+  .responsive-sidebar {
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    white-space: nowrap;
+    padding-bottom: 8px; /* Room for scrollbar */
+  }
+
+  .responsive-sidebar-brand {
+    display: none; /* Hide massive brand on mobile to save horizontal space */
+  }
+
+  .responsive-sidebar-nav, .responsive-sidebar-admin {
+    display: flex;
+    flex-direction: row;
+    padding: 0;
+    margin: 0;
+    border: none;
+    align-items: center;
+  }
+
+  .responsive-sidebar-nav-link {
+    padding: 16px 20px;
+    border-left: none;
+    border-bottom: 4px solid transparent;
+    scroll-snap-align: start;
+    font-size: 0.95rem;
+  }
+
+  .responsive-sidebar-admin-title {
+    display: none; /* Hide subsection headers on mobile tab bar */
+  }
+  
+  /* Topbar Hide / Shrink */
+  .responsive-topbar {
+    height: 60px;
+    padding: 0 16px;
+  }
+
+  .responsive-content-pad {
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 2.2rem !important;
+  }
+
+  .responsive-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .responsive-grid-care {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  /* Data Table & Content Densities */
+  .table-scroll-wrapper {
+    overflow-x: auto;
+    width: 100%;
+  }
+
+  .card {
+    padding: 16px;
+  }
+  
+  /* Drawers */
+  .responsive-drawer {
+    width: 100% !important;
+  }
+}
+

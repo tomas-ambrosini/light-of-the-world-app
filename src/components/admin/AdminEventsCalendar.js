@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calendar, dateFnsLocalizer } from 'react-big-calendar';
 import { format, parse, startOfWeek, getDay } from 'date-fns';
 import { enUS } from 'date-fns/locale/en-US';
@@ -20,6 +20,13 @@ const localizer = dateFnsLocalizer({
 
 export default function AdminEventsCalendar({ serverEvents }) {
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [currentView, setCurrentView] = useState("month");
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setCurrentView("agenda");
+    }
+  }, []);
 
   // Math translation layer mapping Prisma objects to BigCalendar native shapes
   const mappedEvents = serverEvents.map(ev => ({
@@ -53,14 +60,15 @@ export default function AdminEventsCalendar({ serverEvents }) {
 
   return (
     <div style={styles.wrapper}>
-      <div className="card" style={{height: '80vh', padding: '24px'}}>
+      <div className="card table-scroll-wrapper" style={{height: '80vh', padding: '16px'}}>
         <Calendar
           localizer={localizer}
           events={mappedEvents}
           startAccessor="start"
           endAccessor="end"
-          defaultView="month"
-          views={['month', 'week', 'day']}
+          view={currentView}
+          onView={(view) => setCurrentView(view)}
+          views={['month', 'week', 'day', 'agenda']}
           onSelectEvent={(event) => setSelectedEvent(event)}
           eventPropGetter={eventPropGetter}
           style={{ height: '100%', fontFamily: 'var(--font-body)' }}

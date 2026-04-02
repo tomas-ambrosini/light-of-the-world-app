@@ -101,7 +101,7 @@ export default function UserRosterTable({ data }) {
       </div>
 
       {/* Table Render */}
-      <div style={{ overflowX: 'auto' }}>
+      <div className="table-scroll-wrapper">
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
           <thead style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid var(--color-border)' }}>
             {table.getHeaderGroups().map(headerGroup => (

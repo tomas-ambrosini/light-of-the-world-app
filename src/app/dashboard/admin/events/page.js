@@ -11,7 +11,7 @@ export default async function AdminEventsPage() {
         <h1 style={{ fontSize: '3rem', color: 'var(--color-primary-dark)' }}>Calendar Operations Center</h1>
       </div>
       
-      <div style={styles.grid}>
+      <div className="responsive-grid">
         <div>
           <EventCreator />
         </div>
@@ -23,12 +23,3 @@ export default async function AdminEventsPage() {
     </div>
   );
 }
-
-const styles = {
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: '350px 1fr',
-    gap: '32px',
-    alignItems: 'start'
-  }
-};

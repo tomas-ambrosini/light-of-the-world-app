@@ -1,34 +1,35 @@
 import Link from 'next/link';
+import '@/app/globals.css';
 
 export default function DashboardLayout({ children }) {
   return (
-    <div style={styles.dashboardWrapper}>
-      <aside style={styles.sidebar}>
-        <div style={styles.sidebarBrand}>
+    <div className="responsive-dashboard">
+      <aside className="responsive-sidebar">
+        <div style={styles.sidebarBrand} className="responsive-sidebar-brand">
           <h2>LEADER CONSOLE</h2>
         </div>
-        <nav style={styles.sidebarNav}>
-          <Link href="/dashboard" style={styles.navLink}>My Hub</Link>
-          <Link href="/dashboard/care" style={styles.navLink}>Care Notes</Link>
-          <Link href="/dashboard/resources" style={styles.navLink}>Resources</Link>
+        <nav style={styles.sidebarNav} className="responsive-sidebar-nav">
+          <Link href="/dashboard" style={styles.navLink} className="responsive-sidebar-nav-link">My Hub</Link>
+          <Link href="/dashboard/care" style={styles.navLink} className="responsive-sidebar-nav-link">Care Notes</Link>
+          <Link href="/dashboard/resources" style={styles.navLink} className="responsive-sidebar-nav-link">Resources</Link>
           
-          <div style={styles.adminSection}>
-            <p style={styles.adminSectionTitle}>Admin Tools</p>
-            <Link href="/dashboard/admin/events" style={styles.navLink}>Events Engine</Link>
-            <Link href="/dashboard/admin/scheduling" style={styles.navLink}>Staffing Matrix</Link>
-            <Link href="/dashboard/admin/people" style={styles.navLink}>People & Waivers</Link>
-            <Link href="/dashboard/admin/comms" style={styles.navLink}>Comms Hub</Link>
+          <div style={styles.adminSection} className="responsive-sidebar-admin">
+            <p style={styles.adminSectionTitle} className="responsive-sidebar-admin-title">Admin Tools</p>
+            <Link href="/dashboard/admin/events" style={styles.navLink} className="responsive-sidebar-nav-link">Events Engine</Link>
+            <Link href="/dashboard/admin/scheduling" style={styles.navLink} className="responsive-sidebar-nav-link">Staffing Matrix</Link>
+            <Link href="/dashboard/admin/people" style={styles.navLink} className="responsive-sidebar-nav-link">People & Waivers</Link>
+            <Link href="/dashboard/admin/comms" style={styles.navLink} className="responsive-sidebar-nav-link">Comms Hub</Link>
           </div>
         </nav>
       </aside>
-      <main style={styles.mainContent}>
-        <div style={styles.topbar}>
+      <main className="responsive-main">
+        <div style={styles.topbar} className="responsive-topbar">
           <div style={styles.topbarUser}>
             <span style={styles.userBadge}>TB</span>
             <span>Welcome, Leader</span>
           </div>
         </div>
-        <div style={styles.contentPad}>
+        <div style={styles.contentPad} className="responsive-content-pad">
           {children}
         </div>
       </main>
@@ -37,18 +38,6 @@ export default function DashboardLayout({ children }) {
 }
 
 const styles = {
-  dashboardWrapper: {
-    display: 'flex',
-    minHeight: '100vh',
-    backgroundColor: 'var(--color-bg)',
-  },
-  sidebar: {
-    width: '280px',
-    backgroundColor: 'var(--color-surface)',
-    borderRight: '1px solid var(--color-border)',
-    display: 'flex',
-    flexDirection: 'column',
-  },
   sidebarBrand: {
     padding: '24px',
     borderBottom: '1px solid var(--color-border)',
@@ -68,7 +57,7 @@ const styles = {
     borderLeft: '4px solid transparent',
   },
   adminSection: {
-    marginTop: '32px',
+    marginTop: '16px',
     paddingTop: '24px',
     borderTop: '1px solid var(--color-border)',
     display: 'flex',
@@ -81,11 +70,6 @@ const styles = {
     letterSpacing: '0.05em',
     fontSize: '1.2rem',
     marginBottom: '8px'
-  },
-  mainContent: {
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
   },
   topbar: {
     height: '80px',
