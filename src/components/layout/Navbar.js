@@ -33,6 +33,8 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: '24px'
   },
   brand: {
     fontFamily: 'var(--font-bebas)',
